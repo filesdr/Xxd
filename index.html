@@ -1,1998 +1,623 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-  <title>WatchEarn - Get Paid to Watch Videos</title>
-  <style>
-    :root {
-      --bg: #000000;
-      --bg2: #000000;
-      --panel: rgba(255,255,255,.08);
-      --panel2: rgba(255,255,255,.12);
-      --line: rgba(255,255,255,.14);
-      --text: #f6f8ff;
-      --muted: rgba(234,240,255,.76);
-      --accent: #7c5cff;
-      --accent2: #2dd4ff;
-      --accent3: #4f8cff;
-      --shadow: 0 24px 80px rgba(0,0,0,.42);
-      --radius: 28px;
-    }
-
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-      background: #000000;
-      color: var(--text);
-      -webkit-tap-highlight-color: transparent;
-      overflow-x: hidden;
-    }
-
-    body::before {
-      content: "";
-      position: fixed;
-      inset: -20%;
-      pointer-events: none;
-      background:
-        radial-gradient(circle at 30% 30%, rgba(124,92,255,.15), transparent 18%),
-        radial-gradient(circle at 70% 40%, rgba(45,212,255,.12), transparent 16%),
-        radial-gradient(circle at 50% 70%, rgba(79,140,255,.11), transparent 17%);
-      filter: blur(30px);
-      animation: aurora 16s ease-in-out infinite alternate;
-      z-index: 0;
-    }
-
-    @keyframes aurora {
-      0% { transform: translate3d(-1%, 0, 0) scale(1); }
-      100% { transform: translate3d(1.8%, -1.2%, 0) scale(1.05); }
-    }
-
-    .hero-banner {
-      position: relative;
-      min-height: 90vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 8px 18px 20px;
-      overflow: hidden;
-      perspective: 1200px;
-      isolation: isolate;
-    }
-
-    .hero-banner::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background:
-        linear-gradient(180deg, rgba(0,0,0,.10) 0%, rgba(0,0,0,.30) 42%, rgba(0,0,0,.88) 100%),
-        radial-gradient(circle at 50% 28%, rgba(45,212,255,.08), transparent 30%),
-        radial-gradient(circle at 80% 60%, rgba(124,92,255,.12), transparent 24%);
-      z-index: 0;
-    }
-
-    .hero-banner::after {
-      content: "";
-      position: absolute;
-      inset: -18%;
-      background:
-        radial-gradient(circle at 20% 25%, rgba(124,92,255,.20), transparent 11%),
-        radial-gradient(circle at 76% 18%, rgba(45,212,255,.18), transparent 10%),
-        radial-gradient(circle at 70% 78%, rgba(79,140,255,.18), transparent 12%);
-      filter: blur(24px);
-      animation: drift 14s ease-in-out infinite alternate;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    @keyframes drift {
-      0% { transform: translate3d(0,0,0) scale(1); }
-      100% { transform: translate3d(16px,-12px,0) scale(1.04); }
-    }
-
-    .hero-overlay {
-      position: relative;
-      z-index: 3;
-      width: 100%;
-      max-width: 940px;
-      text-align: center;
-      color: #fff;
-      transform-style: preserve-3d;
-      animation: floatHero 7s ease-in-out infinite;
-    }
-
-    @keyframes floatHero {
-      0%, 100% { transform: translateY(0) rotateX(0deg); }
-      50% { transform: translateY(-10px) rotateX(2deg); }
-    }
-
-    .hero-overlay h1 {
-      font-size: clamp(2.55rem, 7.2vw, 5.25rem);
-      line-height: .94;
-      font-weight: 950;
-      margin: 0 auto 14px;
-      max-width: 860px;
-      letter-spacing: -.04em;
-      text-wrap: balance;
-      text-shadow: 0 10px 32px rgba(0,0,0,.42);
-    }
-
-    .hero-subtitle {
-      max-width: 760px;
-      margin: 0 auto 20px;
-      font-size: clamp(1.02rem, 2.6vw, 1.2rem);
-      line-height: 1.75;
-      color: var(--muted);
-    }
-
-    .cta-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      justify-content: center;
-      align-items: center;
-      margin-bottom: 16px;
-    }
-
-    .btn-download {
-      position: relative;
-      overflow: hidden;
-      border: none;
-      color: #fff;
-      font-weight: 800;
-      cursor: pointer;
-      font-size: 1rem;
-      letter-spacing: .2px;
-      padding: 18px 28px;
-      border-radius: 18px;
-      transition: transform .22s ease, box-shadow .22s ease, background .22s ease, border-color .22s ease, filter .22s ease;
-      will-change: transform;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-    }
-
-    .btn-part1 {
-      background: linear-gradient(135deg, #7c5cff 0%, #4f8cff 48%, #2dd4ff 100%);
-      box-shadow: 0 16px 34px rgba(79,140,255,.28), 0 0 30px rgba(124,92,255,.18);
-      border: 1px solid rgba(255,255,255,.14);
-    }
-
-    .btn-part1:hover {
-      transform: translateY(-2px) scale(1.01);
-      box-shadow: 0 20px 46px rgba(79,140,255,.34), 0 0 42px rgba(45,212,255,.18);
-    }
-
-    .btn-timer {
-      background: rgba(255,255,255,.08);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(255,255,255,0.2);
-      box-shadow: 0 14px 34px rgba(0,0,0,.18);
-      min-width: 200px;
-    }
-
-    .btn-timer:hover {
-      transform: translateY(-2px);
-      background: rgba(255,255,255,.12);
-      border-color: rgba(255,255,255,0.35);
-      box-shadow: 0 18px 40px rgba(0,0,0,.25);
-    }
-
-    .timer-display {
-      font-family: 'Courier New', monospace;
-      font-weight: 900;
-      font-size: 1.2rem;
-      letter-spacing: 2px;
-      color: #ffffff;
-      text-shadow: 0 0 20px rgba(255,255,255,0.1);
-    }
-
-    .timer-label {
-      font-size: 0.8rem;
-      opacity: 0.7;
-      font-weight: 600;
-      color: #ffffff;
-    }
-
-    .lock-icon-small {
-      opacity: 0.8;
-      filter: drop-shadow(0 0 6px rgba(255,255,255,0.15));
-    }
-
-    .btn-badge {
-      font-size: 0.7rem;
-      opacity: 0.6;
-      background: rgba(255,255,255,0.05);
-      padding: 2px 10px;
-      border-radius: 100px;
-      margin-left: 2px;
-      border: 1px solid rgba(255,255,255,0.06);
-    }
-
-    .dropdown-container {
-      position: relative;
-      display: inline-block;
-    }
-
-    .dropdown-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 18px 26px;
-      border-radius: 18px;
-      border: 1px solid rgba(255,255,255,.12);
-      background: rgba(255,255,255,.08);
-      color: #fff;
-      text-decoration: none;
-      font-weight: 800;
-      box-shadow: 0 14px 34px rgba(0,0,0,.18);
-      backdrop-filter: blur(14px);
-      transition: transform .22s ease, background .22s ease, border-color .22s ease;
-      cursor: pointer;
-      font-size: 1rem;
-      font-family: inherit;
-    }
-
-    .dropdown-btn:hover {
-      transform: translateY(-2px);
-      background: rgba(255,255,255,.12);
-      border-color: rgba(255,255,255,.18);
-    }
-
-    .dropdown-arrow {
-      transition: transform 0.3s ease;
-      display: inline-block;
-    }
-
-    .dropdown-arrow.open {
-      transform: rotate(180deg);
-    }
-
-    .dropdown-menu {
-      position: absolute;
-      top: calc(100% + 10px);
-      left: 0;
-      min-width: 300px;
-      background: rgba(20, 26, 36, 0.95);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border-radius: 18px;
-      border: 1px solid rgba(255,255,255,0.08);
-      box-shadow: 0 24px 60px rgba(0,0,0,0.6);
-      padding: 12px 0;
-      opacity: 0;
-      visibility: hidden;
-      transform: translateY(-10px) scale(0.95);
-      transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
-      z-index: 1000;
-      pointer-events: none;
-      max-height: 400px;
-      overflow-y: auto;
-    }
-
-    .dropdown-menu.open {
-      opacity: 1;
-      visibility: visible;
-      transform: translateY(0) scale(1);
-      pointer-events: auto;
-    }
-
-    .dropdown-menu::-webkit-scrollbar {
-      width: 4px;
-    }
-    .dropdown-menu::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    .dropdown-menu::-webkit-scrollbar-thumb {
-      background: rgba(124,92,255,0.3);
-      border-radius: 20px;
-    }
-
-    .dropdown-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 20px;
-      color: rgba(255,255,255,0.85);
-      text-decoration: none;
-      font-weight: 500;
-      font-size: 0.95rem;
-      transition: all 0.2s ease;
-      border-left: 3px solid transparent;
-      cursor: pointer;
-    }
-
-    .dropdown-item:hover {
-      background: rgba(124,92,255,0.08);
-      border-left-color: #7c5cff;
-      color: #fff;
-      padding-left: 24px;
-    }
-
-    .dropdown-item .icon {
-      font-size: 1.2rem;
-      flex-shrink: 0;
-    }
-
-    .dropdown-item .item-label {
-      flex: 1;
-    }
-
-    .dropdown-item .item-badge {
-      font-size: 0.65rem;
-      background: rgba(124,92,255,0.15);
-      color: #7c5cff;
-      padding: 2px 10px;
-      border-radius: 100px;
-      border: 1px solid rgba(124,92,255,0.1);
-    }
-
-    .dropdown-divider {
-      height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
-      margin: 6px 16px;
-    }
-
-    .reveal {
-      opacity: 0;
-      transform: translateY(28px);
-      transition: opacity .9s ease, transform .9s cubic-bezier(.2,.75,.2,1);
-    }
-    .reveal.visible { opacity: 1; transform: translateY(0); }
-
-    .particle {
-      position: absolute;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: rgba(255,255,255,.55);
-      box-shadow: 0 0 18px rgba(255,255,255,.3);
-      opacity: .65;
-      animation: particleDrift linear infinite;
-    }
-    @keyframes particleDrift {
-      from { transform: translateY(0) translateX(0) scale(.9); }
-      to { transform: translateY(-180px) translateX(18px) scale(1.15); opacity: 0; }
-    }
-
-    .ripple {
-      position: absolute;
-      border-radius: 50%;
-      transform: scale(0);
-      animation: ripple .6s linear;
-      background: rgba(255,255,255,.35);
-      pointer-events: none;
-    }
-    @keyframes ripple {
-      to { transform: scale(3.8); opacity: 0; }
-    }
-
-    @media (max-width: 550px) {
-      .hero-banner { min-height: 85vh; padding: 10px 16px 16px; }
-      .hero-overlay h1 { font-size: clamp(2.1rem, 11vw, 3.25rem); margin-bottom: 12px; }
-      .hero-subtitle { font-size: .98rem; line-height: 1.65; margin-bottom: 16px; }
-      .cta-row { gap: 10px; }
-      .btn-download, .dropdown-btn { width: 100%; max-width: 340px; padding: 16px 20px; border-radius: 16px; }
-      .dropdown-menu {
-        min-width: unset;
-        width: 100%;
-        left: 0;
-        right: 0;
-      }
-      .dropdown-container {
-        width: 100%;
-        max-width: 340px;
-      }
-    }
-
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(8, 10, 16, 0.65);
-      backdrop-filter: blur(12px) saturate(1.2);
-      -webkit-backdrop-filter: blur(12px) saturate(1.2);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 99999;
-      opacity: 0;
-      transition: opacity 0.35s cubic-bezier(0.23, 1, 0.32, 1), backdrop-filter 0.4s ease;
-      will-change: opacity, backdrop-filter;
-    }
-
-    .modal-overlay.active {
-      display: flex;
-      opacity: 1;
-      backdrop-filter: blur(18px) saturate(1.3);
-      -webkit-backdrop-filter: blur(18px) saturate(1.3);
-    }
-
-    .modal-container {
-      background: rgba(20, 26, 36, 0.55);
-      backdrop-filter: blur(18px) saturate(1.5);
-      -webkit-backdrop-filter: blur(18px) saturate(1.5);
-      border-radius: 30px;
-      max-width: 560px;
-      width: 100%;
-      max-height: 90vh;
-      overflow-y: auto;
-      padding: 34px 30px 28px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 30px 70px rgba(0,0,0,0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
-      transform: scale(0.92) translateY(18px);
-      transition: transform 0.38s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.35s ease;
-      will-change: transform, opacity;
-      opacity: 0;
-      position: relative;
-      animation: borderGlow 6s ease-in-out infinite alternate;
-    }
-
-    @keyframes borderGlow {
-      0% { border-color: rgba(124,92,255,0.2); box-shadow: 0 30px 70px rgba(0,0,0,0.7), 0 0 0 1px rgba(124,92,255,0.1); }
-      100% { border-color: rgba(45,212,255,0.25); box-shadow: 0 30px 80px rgba(0,0,0,0.8), 0 0 0 1px rgba(45,212,255,0.2); }
-    }
-
-    .modal-overlay.active .modal-container {
-      transform: scale(1) translateY(0);
-      opacity: 1;
-    }
-
-    .modal-container::-webkit-scrollbar { width: 4px; }
-    .modal-container::-webkit-scrollbar-track { background: transparent; }
-    .modal-container::-webkit-scrollbar-thumb { background: rgba(124,92,255,0.3); border-radius: 20px; }
-
-    .modal-header {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 6px;
-      position: relative;
-    }
-
-    .modal-header h2 {
-      font-size: 1.6rem;
-      font-weight: 700;
-      color: #f6f8ff;
-      letter-spacing: -0.02em;
-    }
-
-    .lock-icon-big {
-      font-size: 2.2rem;
-      filter: drop-shadow(0 0 12px rgba(124,92,255,0.25));
-      animation: pulseLock 2.6s ease-in-out infinite;
-    }
-
-    @keyframes pulseLock {
-      0%, 100% { transform: scale(1); opacity: 0.9; }
-      50% { transform: scale(1.08); opacity: 1; filter: drop-shadow(0 0 20px rgba(124,92,255,0.4)); }
-    }
-
-    .modal-subtext {
-      color: #c8d0df;
-      font-size: 0.95rem;
-      margin: 4px 0 22px 0;
-      line-height: 1.5;
-      opacity: 0.85;
-      padding-left: 4px;
-    }
-
-    .choice-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin: 18px 0 22px;
-    }
-
-    .choice-card {
-      background: rgba(255,255,255,0.05);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 18px;
-      padding: 16px;
-      text-align: left;
-      color: #e8eefb;
-      box-shadow: 0 8px 18px rgba(0,0,0,0.18);
-    }
-
-    .choice-card h3 {
-      font-size: 1rem;
-      margin-bottom: 6px;
-      color: #7c5cff;
-    }
-
-    .choice-card p {
-      font-size: 0.9rem;
-      line-height: 1.5;
-      color: #cbd4e3;
-    }
-
-    .choice-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 16px;
-    }
-
-    .btn-modal {
-      flex: 1;
-      min-width: 130px;
-      padding: 14px 22px;
-      border-radius: 60px;
-      font-weight: 700;
-      font-size: 0.95rem;
-      border: none;
-      cursor: pointer;
-      transition: all 0.25s ease;
-      box-shadow: 0 6px 16px rgba(0,0,0,0.3);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      letter-spacing: 0.2px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .btn-modal-primary {
-      background: linear-gradient(135deg, #7c5cff 0%, #4f8cff 48%, #2dd4ff 100%);
-      color: #fff;
-      box-shadow: 0 16px 34px rgba(79,140,255,.28), 0 0 30px rgba(124,92,255,.18);
-    }
-
-    .btn-modal-primary:hover:not(:disabled) {
-      transform: translateY(-2px);
-      box-shadow: 0 20px 46px rgba(79,140,255,.34), 0 0 42px rgba(45,212,255,.18);
-    }
-
-    .btn-modal-primary:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .btn-modal-secondary {
-      background: rgba(255,255,255,0.05);
-      color: #f6f8ff;
-      border: 1px solid rgba(255,255,255,0.12);
-    }
-
-    .btn-modal-secondary:hover:not(:disabled) {
-      transform: translateY(-2px);
-      background: rgba(255,255,255,0.1);
-      border-color: rgba(255,255,255,0.2);
-    }
-
-    .step {
-      display: none;
-    }
-
-    .step.active {
-      display: block;
-      animation: fadeSlide 0.35s ease;
-    }
-
-    @keyframes fadeSlide {
-      0% { opacity: 0; transform: translateY(8px); }
-      100% { opacity: 1; transform: translateY(0); }
-    }
-
-    .feature-list {
-      display: grid;
-      gap: 10px;
-      margin: 16px 0 18px;
-    }
-
-    .feature-item {
-      background: rgba(255,255,255,0.03);
-      border: 1px solid rgba(255,255,255,0.05);
-      padding: 12px 14px;
-      border-radius: 16px;
-      color: #e0e8f5;
-      cursor: pointer;
-      transition: background 0.3s ease, transform 0.2s ease;
-      font-weight: 500;
-    }
-
-    .feature-item:hover {
-      background: rgba(124,92,255,0.1);
-      transform: translateX(4px);
-      border-color: rgba(124,92,255,0.3);
-    }
-
-    .feature-item .click-hint {
-      font-size: 0.75rem;
-      opacity: 0.5;
-      margin-left: 8px;
-      font-weight: 400;
-    }
-
-    .error-message {
-      background: rgba(255, 59, 48, 0.1);
-      border: 1px solid rgba(255, 59, 48, 0.25);
-      border-radius: 16px;
-      padding: 16px 18px;
-      margin: 16px 0;
-      display: none;
-      animation: fadeSlide 0.4s ease;
-    }
-
-    .error-message.show {
-      display: block;
-    }
-
-    .error-message .error-icon {
-      font-size: 1.5rem;
-      margin-right: 10px;
-    }
-
-    .error-message .error-title {
-      color: #ff3b30;
-      font-weight: 700;
-      font-size: 1rem;
-    }
-
-    .error-message .error-text {
-      color: #ffb3b0;
-      font-size: 0.9rem;
-      margin-top: 4px;
-      line-height: 1.5;
-    }
-
-    .error-message .try-again-btn {
-      margin-top: 12px;
-      padding: 8px 20px;
-      border-radius: 30px;
-      border: none;
-      background: rgba(255, 59, 48, 0.2);
-      color: #ff6b63;
-      font-weight: 600;
-      cursor: pointer;
-      font-size: 0.85rem;
-      transition: background 0.3s ease;
-    }
-
-    .error-message .try-again-btn:hover {
-      background: rgba(255, 59, 48, 0.3);
-    }
-
-    .checking-status {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      background: rgba(124,92,255,0.08);
-      border: 1px solid rgba(124,92,255,0.15);
-      border-radius: 16px;
-      padding: 14px 20px;
-      margin-top: 16px;
-      color: #7c5cff;
-      font-weight: 600;
-      font-size: 0.95rem;
-    }
-
-    .checking-status .spinner {
-      display: inline-block;
-      width: 20px;
-      height: 20px;
-      border: 2px solid rgba(124,92,255,0.2);
-      border-top-color: #7c5cff;
-      border-radius: 50%;
-      animation: spin 0.7s linear infinite;
-    }
-
-    .checking-status.complete {
-      background: rgba(74, 222, 128, 0.1);
-      border-color: rgba(74, 222, 128, 0.3);
-      color: #4ade80;
-    }
-
-    .checking-status .check-icon {
-      font-size: 1.3rem;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    .success-state {
-      display: none;
-      text-align: center;
-      padding: 16px 0 8px;
-    }
-
-    .success-state.active {
-      display: block;
-      animation: fadeSlide 0.5s ease;
-    }
-
-    .success-state .big-check {
-      font-size: 3.4rem;
-      display: block;
-      margin-bottom: 10px;
-    }
-
-    .confetti-piece {
-      position: fixed;
-      width: 8px;
-      height: 12px;
-      border-radius: 3px;
-      top: -12px;
-      z-index: 100000;
-      pointer-events: none;
-      animation: confettiFall 1.9s linear forwards;
-    }
-
-    @keyframes confettiFall {
-      to { transform: translateY(110vh) rotate(540deg); opacity: 0; }
-    }
-
-    .download-loading-state {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.72);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 99998;
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 0.35s ease, visibility 0.35s ease;
-    }
-
-    .download-loading-state.active {
-      opacity: 1;
-      visibility: visible;
-    }
-
-    .loading-card {
-      width: min(92vw, 360px);
-      padding: 28px 24px;
-      border-radius: 24px;
-      background: rgba(20, 26, 36, 0.72);
-      border: 1px solid rgba(255,255,255,0.1);
-      box-shadow: 0 24px 70px rgba(0,0,0,0.55);
-      text-align: center;
-      color: #fff;
-    }
-
-    .loading-spinner {
-      width: 54px;
-      height: 54px;
-      margin: 0 auto 16px;
-      border-radius: 50%;
-      border: 4px solid rgba(255,255,255,0.12);
-      border-top-color: #7c5cff;
-      border-right-color: #2dd4ff;
-      animation: spin 0.9s linear infinite;
-    }
-
-    .loading-title {
-      font-size: 1.1rem;
-      font-weight: 800;
-      margin-bottom: 8px;
-      letter-spacing: -0.02em;
-    }
-
-    .loading-text {
-      color: rgba(234,240,255,.8);
-      font-size: 0.95rem;
-      line-height: 1.55;
-      min-height: 44px;
-    }
-
-    .loading-percent {
-      margin-top: 10px;
-      font-size: 1rem;
-      font-weight: 800;
-      color: #2dd4ff;
-      letter-spacing: 1px;
-    }
-
-    .loading-bar {
-      margin-top: 18px;
-      height: 8px;
-      width: 100%;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.08);
-      overflow: hidden;
-      position: relative;
-    }
-
-    .loading-bar::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      width: 35%;
-      border-radius: inherit;
-      background: linear-gradient(90deg, #7c5cff, #4f8cff, #2dd4ff);
-      animation: loadingSlide 1.2s ease-in-out infinite;
-    }
-
-    @keyframes loadingSlide {
-      0% { transform: translateX(-120%); }
-      100% { transform: translateX(320%); }
-    }
-
-    /* --- PDF FILE ICON STYLES --- */
-    .pdf-file-item {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 14px 18px;
-      background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 16px;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      margin-top: 12px;
-    }
-
-    .pdf-file-item:hover {
-      background: rgba(255,255,255,0.08);
-      border-color: rgba(124,92,255,0.3);
-      transform: translateY(-2px);
-    }
-
-    .pdf-icon {
-      font-size: 2rem;
-      flex-shrink: 0;
-      filter: drop-shadow(0 0 8px rgba(255,59,48,0.2));
-    }
-
-    .pdf-info {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .pdf-name {
-      font-weight: 600;
-      color: #f6f8ff;
-      font-size: 1rem;
-    }
-
-    .pdf-size {
-      color: rgba(234,240,255,.6);
-      font-size: 0.85rem;
-    }
-
-    .pdf-download-icon {
-      width: 22px;
-      height: 22px;
-      flex-shrink: 0;
-      fill: none;
-      stroke: #ffffff;
-      stroke-width: 2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      opacity: 0.7;
-      transition: transform 0.3s ease, opacity 0.3s ease;
-    }
-
-    .pdf-file-item:hover .pdf-download-icon {
-      opacity: 1;
-      transform: translateY(-2px);
-    }
-
-    .pdf-lock {
-      font-size: 1rem;
-      opacity: 0.5;
-      color: #ff6b6b;
-    }
-
-    /* Notification Toast */
-    .toast-notification {
-      position: fixed;
-      bottom: 30px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: rgba(20, 26, 36, 0.95);
-      backdrop-filter: blur(20px);
-      border: 1px solid rgba(255,107,107,0.2);
-      border-radius: 16px;
-      padding: 16px 24px;
-      color: #f6f8ff;
-      font-size: 0.95rem;
-      max-width: 420px;
-      width: 90%;
-      text-align: center;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
-      z-index: 100001;
-      opacity: 0;
-      visibility: hidden;
-      transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
-      pointer-events: none;
-    }
-
-    .toast-notification.show {
-      opacity: 1;
-      visibility: visible;
-      transform: translateX(-50%) translateY(0);
-      pointer-events: auto;
-    }
-
-    .toast-notification .toast-icon {
-      font-size: 1.5rem;
-      display: block;
-      margin-bottom: 8px;
-    }
-
-    .toast-notification .toast-title {
-      font-weight: 700;
-      color: #ff6b6b;
-      margin-bottom: 4px;
-    }
-
-    .toast-notification .toast-message {
-      color: rgba(234,240,255,.8);
-      line-height: 1.5;
-    }
-
-    /* --- STEP BY STEP INSTRUCTIONS --- */
-    .steps-container {
-      margin: 8px 0 18px;
-    }
-
-    .step-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 14px;
-      padding: 12px 14px;
-      background: rgba(255,255,255,0.03);
-      border-radius: 14px;
-      border: 1px solid rgba(255,255,255,0.05);
-      margin-bottom: 10px;
-      transition: all 0.3s ease;
-    }
-
-    .step-item:hover {
-      background: rgba(255,255,255,0.06);
-      border-color: rgba(124,92,255,0.2);
-      transform: translateX(4px);
-    }
-
-    .step-number {
-      flex-shrink: 0;
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #7c5cff, #4f8cff);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 0.8rem;
-      color: #fff;
-      margin-top: 1px;
-    }
-
-    .step-content {
-      flex: 1;
-      font-size: 0.92rem;
-      line-height: 1.5;
-      color: rgba(234,240,255,.88);
-    }
-
-    .step-content strong {
-      color: #f6f8ff;
-      font-weight: 600;
-    }
-
-    /* --- VERIFICATION BUTTON - BLUE WITH ZOOM ANIMATION --- */
-    .verify-btn-blue {
-      background: linear-gradient(135deg, #2563eb, #3b82f6, #60a5fa) !important;
-      border: none !important;
-      color: #fff !important;
-      font-weight: 600 !important;
-      padding: 14px 20px !important;
-      border-radius: 16px !important;
-      cursor: pointer !important;
-      transition: all 0.3s ease !important;
-      text-align: center !important;
-      animation: zoomPulse 2s ease-in-out infinite !important;
-      box-shadow: 0 4px 20px rgba(37, 99, 235, 0.3) !important;
-    }
-
-    .verify-btn-blue:hover {
-      transform: scale(1.03) !important;
-      box-shadow: 0 6px 30px rgba(37, 99, 235, 0.5) !important;
-      background: linear-gradient(135deg, #1d4ed8, #2563eb, #3b82f6) !important;
-    }
-
-    .verify-btn-blue .click-hint {
-      font-size: 0.75rem !important;
-      opacity: 0.7 !important;
-      margin-left: 8px !important;
-      font-weight: 400 !important;
-    }
-
-    @keyframes zoomPulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.04); }
-    }
-
-    /* --- FACEBOOK-STYLE COMMENTS SECTION --- */
-    .comments-section {
-      max-width: 820px;
-      margin: 8px auto 20px;
-      padding: 0 18px;
-    }
-
-    .comments-header {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 16px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-    }
-
-    .comments-header h3 {
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: #f6f8ff;
-    }
-
-    .comments-header .comment-count {
-      font-size: 0.85rem;
-      color: rgba(234,240,255,.5);
-      font-weight: 400;
-    }
-
-    .comment-item {
-      display: flex;
-      gap: 12px;
-      padding: 12px 14px;
-      background: rgba(255,255,255,0.03);
-      border-radius: 12px;
-      margin-bottom: 8px;
-      border: 1px solid rgba(255,255,255,0.04);
-      transition: all 0.2s ease;
-    }
-
-    .comment-item:hover {
-      background: rgba(255,255,255,0.06);
-    }
-
-    .comment-avatar {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      font-size: 0.9rem;
-      color: #fff;
-      border: 2px solid rgba(255,255,255,0.08);
-    }
-
-    .comment-body {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .comment-author {
-      font-weight: 600;
-      font-size: 0.9rem;
-      color: #f6f8ff;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .comment-time {
-      font-weight: 400;
-      font-size: 0.7rem;
-      color: rgba(234,240,255,.4);
-    }
-
-    .comment-text {
-      font-size: 0.9rem;
-      color: rgba(234,240,255,.85);
-      line-height: 1.5;
-      margin-top: 2px;
-    }
-
-    .comment-text .highlight {
-      color: #7c5cff;
-      font-weight: 500;
-    }
-
-    .comment-actions {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      margin-top: 6px;
-      font-size: 0.75rem;
-      color: rgba(234,240,255,.4);
-    }
-
-    .comment-actions span {
-      cursor: pointer;
-      transition: color 0.2s ease;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .comment-actions span:hover {
-      color: rgba(234,240,255,.7);
-    }
-
-    .comment-actions .like-btn.liked {
-      color: #4f8cff;
-    }
-
-    .comment-replies {
-      margin-left: 52px;
-      margin-top: 8px;
-      padding-left: 14px;
-      border-left: 2px solid rgba(255,255,255,0.06);
-    }
-
-    .reply-item {
-      display: flex;
-      gap: 10px;
-      padding: 8px 0;
-    }
-
-    .reply-avatar {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      font-size: 0.7rem;
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.06);
-    }
-
-    .reply-body {
-      flex: 1;
-    }
-
-    .reply-author {
-      font-weight: 600;
-      font-size: 0.8rem;
-      color: #f6f8ff;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .reply-time {
-      font-weight: 400;
-      font-size: 0.65rem;
-      color: rgba(234,240,255,.35);
-    }
-
-    .reply-text {
-      font-size: 0.85rem;
-      color: rgba(234,240,255,.8);
-      line-height: 1.4;
-      margin-top: 1px;
-    }
-
-    @media (max-width: 500px) {
-      .modal-container { padding: 24px 18px; }
-      .choice-grid { grid-template-columns: 1fr; }
-      .choice-actions { flex-direction: column; }
-      .btn-modal { min-width: unset; width: 100%; }
-      .toast-notification {
-        bottom: 20px;
-        padding: 14px 18px;
-        font-size: 0.9rem;
-      }
-      .step-item {
-        padding: 10px 12px;
-        gap: 10px;
-      }
-      .step-number {
-        width: 24px;
-        height: 24px;
-        font-size: 0.7rem;
-      }
-      .step-content {
-        font-size: 0.85rem;
-      }
-      .pdf-download-icon {
-        width: 18px;
-        height: 18px;
-      }
-      .comment-item {
-        padding: 10px 12px;
-      }
-      .comment-avatar {
-        width: 32px;
-        height: 32px;
-        font-size: 0.75rem;
-      }
-      .comment-replies {
-        margin-left: 42px;
-        padding-left: 10px;
-      }
-      .reply-avatar {
-        width: 24px;
-        height: 24px;
-        font-size: 0.6rem;
-      }
-      .comments-section {
-        padding: 0 12px;
-        margin: 4px auto 16px;
-      }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>STREAM · Journal</title>
+    <!-- Font & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* ----- RESET & GLOBAL ----- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #0a0a0f;
+            color: #eef2f5;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+        }
+
+        /* STREAM brand colors */
+        :root {
+            --bg: #0a0a0f;
+            --surface: #12121a;
+            --surface-light: #1a1a24;
+            --accent-blue: #3b82f6;
+            --accent-blue-glow: #2563eb;
+            --text-primary: #f0f4fa;
+            --text-secondary: #a6b3c9;
+            --text-muted: #6b7a8f;
+            --border-subtle: #262630;
+            --card-radius: 24px;
+            --transition: all 0.25s ease;
+        }
+
+        /* ----- TYPOGRAPHY ----- */
+        h1, h2, h3, h4 {
+            font-weight: 650;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+            color: var(--text-primary);
+        }
+
+        h2 {
+            font-size: 1.9rem;
+            margin-top: 2.5rem;
+            margin-bottom: 1.2rem;
+            font-weight: 640;
+            letter-spacing: -0.025em;
+            background: linear-gradient(135deg, #ffffff 0%, #b9d0ff 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: inline-block;
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            margin-top: 2.2rem;
+            margin-bottom: 0.8rem;
+            font-weight: 620;
+            color: #e2e9ff;
+        }
+
+        p {
+            margin-bottom: 1.5rem;
+            font-size: 1.125rem;
+            color: #d3dcec;
+            font-weight: 380;
+            letter-spacing: -0.01em;
+        }
+
+        a {
+            color: var(--accent-blue);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        a:hover {
+            color: #60a5fa;
+            text-decoration: underline;
+        }
+
+        /* ----- LAYOUT & CONTAINERS ----- */
+        .container {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 0 28px;
+        }
+
+        .article-container {
+            max-width: 880px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* ----- HEADER (STREAM BRAND) ----- */
+        .site-header {
+            padding: 20px 0 16px;
+            border-bottom: 1px solid var(--border-subtle);
+            background: rgba(10, 10, 15, 0.92);
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            width: 100%;
+            transition: background 0.2s;
+        }
+
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+        }
+
+        .logo-symbol {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            background: linear-gradient(145deg, #3b82f6, #a0c4ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            line-height: 1;
+            margin-right: 4px;
+            filter: drop-shadow(0 0 10px rgba(59, 130, 246, 0.3));
+        }
+
+        .logo-text {
+            font-size: 1.9rem;
+            font-weight: 750;
+            letter-spacing: -0.04em;
+            color: #ffffff;
+            text-transform: uppercase;
+            line-height: 1;
+            background: linear-gradient(to right, #ffffff, #cddfff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        /* ----- ARTICLE HEADER ----- */
+        .article-header {
+            padding: 2.5rem 0 1rem;
+            animation: fadeUp 0.8s ease-out;
+        }
+
+        .category-label {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            background: rgba(59, 130, 246, 0.18);
+            color: #7aa9ff;
+            padding: 6px 14px;
+            border-radius: 100px;
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            margin-bottom: 24px;
+            backdrop-filter: blur(4px);
+        }
+
+        .article-title {
+            font-size: clamp(2.4rem, 6vw, 3.8rem);
+            font-weight: 720;
+            line-height: 1.05;
+            letter-spacing: -0.03em;
+            margin-bottom: 1.5rem;
+            color: #ffffff;
+            text-wrap: balance;
+        }
+
+        /* ----- AUTHOR SECTION ----- */
+        .author-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 2rem;
+            animation: fadeUp 0.8s ease-out 0.05s both;
+        }
+
+        .author-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #2a2a35;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+        }
+
+        .author-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .author-name {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #ffffff;
+            letter-spacing: -0.01em;
+        }
+
+        .author-role {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        /* ----- NEW FEATURED IMAGE SECTION ----- */
+        .featured-image-wrapper {
+            margin: 1rem 0 2.5rem;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 30px -10px rgba(0, 0, 0, 0.6);
+            border: 1px solid #2a2a35;
+            animation: fadeUp 0.9s ease-out 0.1s both;
+            background-color: #12121a;
+        }
+
+        .featured-image-wrapper img {
+            width: 100%;
+            height: auto;
+            display: block;
+            object-fit: cover;
+        }
+
+        /* ----- ARTICLE BODY ----- */
+        .article-content {
+            padding-bottom: 1rem;
+            animation: fadeUp 0.9s ease-out 0.2s both;
+        }
+
+        /* BANNER ADVERTISEMENT */
+        .banner-ad {
+            background: linear-gradient(145deg, #12121c, #0f0f17);
+            border-left: 5px solid var(--accent-blue);
+            padding: 28px 32px;
+            margin: 2.5rem 0;
+            border-radius: 16px;
+            box-shadow: 0 12px 25px -10px #00000080;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow: hidden;
+            max-width: 100%;
+        }
+
+        .ad-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .banner-ad p {
+            font-size: 1.3rem;
+            font-weight: 450;
+            color: #d6e2ff;
+            margin-bottom: 0;
+            font-style: italic;
+            letter-spacing: -0.01em;
+        }
+
+        /* HIGHLIGHTED INLINE PHRASES */
+        .highlight {
+            color: #ffffff;
+            font-weight: 620;
+            background: rgba(59, 130, 246, 0.16);
+            padding: 2px 8px;
+            border-radius: 6px;
+            border: 1px solid rgba(59, 130, 246, 0.28);
+        }
+
+        .highlight-blue {
+            color: #7aa9ff;
+            font-weight: 650;
+        }
+
+        /* ----- CTA SECTION ----- */
+        .cta-section {
+            margin: 4rem 0 3rem;
+            padding: 3rem 2.5rem;
+            background: radial-gradient(circle at 30% 20%, #1b253b, #0c0f16 80%);
+            border-radius: 40px;
+            border: 1px solid #2e3b55;
+            box-shadow: 0 30px 40px -20px #00000090, inset 0 1px 0 #ffffff0d;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .cta-section h3 {
+            font-size: 2rem;
+            margin: 0 0 14px;
+            color: #ffffff;
+            letter-spacing: -0.03em;
+            font-weight: 680;
+        }
+
+        .cta-section p {
+            font-size: 1.2rem;
+            color: #b5c7e6;
+            max-width: 550px;
+            margin: 0 auto 2rem;
+            font-weight: 400;
+        }
+
+        .cta-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--accent-blue);
+            color: #ffffff;
+            font-weight: 650;
+            font-size: 1.2rem;
+            padding: 18px 48px;
+            border-radius: 60px;
+            letter-spacing: -0.01em;
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);
+            box-shadow: 0 12px 28px -8px #1e4ed9, 0 0 0 1px #ffffff1a inset;
+            text-decoration: none;
+            border: 1px solid #ffffff2e;
+            cursor: pointer;
+            min-width: 240px;
+            text-transform: uppercase;
+            gap: 10px;
+        }
+
+        .cta-button i {
+            font-size: 1.1rem;
+            transition: transform 0.25s;
+        }
+
+        .cta-button:hover {
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            transform: translateY(-3px);
+            box-shadow: 0 24px 40px -10px #1e4ed9, 0 0 0 1px #ffffff40 inset;
+        }
+
+        .cta-button:hover i {
+            transform: translateY(3px);
+        }
+
+        .cta-button:active {
+            transform: translateY(0px);
+            box-shadow: 0 8px 20px -5px #1e4ed9;
+        }
+
+        /* ----- FOOTER (minimal editorial) ----- */
+        .site-footer {
+            border-top: 1px solid var(--border-subtle);
+            padding: 36px 0;
+            margin-top: 3rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            text-align: center;
+            letter-spacing: -0.01em;
+        }
+
+        .footer-content {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .footer-logo {
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: #d6e0f0;
+            letter-spacing: -0.02em;
+        }
+
+        .footer-logo span {
+            background: linear-gradient(145deg, #3b82f6, #9bbdff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 800;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 32px;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            font-weight: 450;
+        }
+
+        .footer-links a:hover {
+            color: white;
+            text-decoration: none;
+        }
+
+        /* ----- ANIMATIONS ----- */
+        @keyframes fadeUp {
+            0% { opacity: 0; transform: translateY(16px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ----- RESPONSIVE (mobile first fine-tuning) ----- */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 20px;
+            }
+
+            .article-container {
+                padding: 0 18px;
+            }
+
+            .logo-text {
+                font-size: 1.7rem;
+            }
+
+            .logo-symbol {
+                font-size: 1.8rem;
+            }
+
+            .article-title {
+                font-size: 2.4rem;
+            }
+
+            h2 {
+                font-size: 1.7rem;
+                margin-top: 2rem;
+            }
+
+            h3 {
+                font-size: 1.35rem;
+            }
+
+            p {
+                font-size: 1.05rem;
+            }
+
+            .featured-image-wrapper {
+                border-radius: 16px;
+                margin: 1rem 0 2rem;
+            }
+
+            .banner-ad {
+                padding: 22px 24px;
+            }
+
+            .banner-ad p {
+                font-size: 1.15rem;
+            }
+
+            .cta-section {
+                padding: 2.2rem 1.8rem;
+                margin: 3rem 0 2rem;
+                border-radius: 32px;
+            }
+
+            .cta-section h3 {
+                font-size: 1.7rem;
+            }
+
+            .cta-section p {
+                font-size: 1.1rem;
+            }
+
+            .cta-button {
+                font-size: 1.1rem;
+                padding: 16px 36px;
+                min-width: 200px;
+                width: 100%;
+                max-width: 320px;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .footer-links {
+                gap: 24px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .article-title {
+                font-size: 2rem;
+            }
+
+            .category-label {
+                font-size: 0.65rem;
+                padding: 4px 12px;
+            }
+
+            .cta-button {
+                font-size: 1rem;
+                padding: 15px 28px;
+            }
+        }
+
+        /* avoid any horizontal overflow */
+        img, video, iframe, svg {
+            max-width: 100%;
+            height: auto;
+        }
+    </style>
 </head>
 <body>
-
-<div class="hero-banner" id="hero">
-  <span class="particle" style="left:12%;bottom:18%;animation-duration:11s;animation-delay:0s"></span>
-  <span class="particle" style="left:24%;bottom:10%;animation-duration:14s;animation-delay:2s"></span>
-  <span class="particle" style="left:67%;bottom:14%;animation-duration:12s;animation-delay:1s"></span>
-  <span class="particle" style="left:79%;bottom:8%;animation-duration:15s;animation-delay:3s"></span>
-  <span class="particle" style="left:50%;bottom:6%;animation-duration:13s;animation-delay:4s"></span>
-
-  <div class="hero-overlay">
-    <h1 class="reveal">Get Paid to Watch Videos</h1>
-    <p class="hero-subtitle reveal">Earn real money rewards by watching short sponsored videos, ads, and clips. Join thousands of members already cashing out daily — it's free and simple.</p>
-
-    <div class="cta-row reveal">
-      <!-- Start Earning Now button: now redirects directly to placeholder URL -->
-      <a class="btn-download btn-part1" id="startEarningBtn" href="https://auctionr.org/4/23c1f3e598bc1a69dca98b1b2c6a5cc9" target="_blank" rel="noopener noreferrer">START EARNING NOW</a>
-      
-      <button class="btn-download btn-timer" id="timerBtn">
-        <span class="timer-label">⏱️ Bonus Expires</span>
-        <span class="timer-display" id="timerDisplay">15:00</span>
-      </button>
-      
-      <div class="dropdown-container">
-        <button class="dropdown-btn magnetic" id="dropdownBtn">
-          <span>💰 Browse Earning Categories</span>
-          <span class="dropdown-arrow" id="dropdownArrow">▾</span>
-        </button>
-        <div class="dropdown-menu" id="dropdownMenu">
-          <a class="dropdown-item" href="#">
-            <span class="icon">📺</span>
-            <span class="item-label">Watch Short Video Ads</span>
-            <span class="item-badge">Beginner</span>
-          </a>
-          <a class="dropdown-item" href="#">
-            <span class="icon">🎬</span>
-            <span class="item-label">Video Clips & Trailers</span>
-            <span class="item-badge">Advanced</span>
-          </a>
-          <a class="dropdown-item" href="#">
-            <span class="icon">🎥</span>
-            <span class="item-label">Premium Video Rewards</span>
-            <span class="item-badge">Intermediate</span>
-          </a>
-          <a class="dropdown-item" href="#">
-            <span class="icon">📱</span>
-            <span class="item-label">Sponsored Content Videos</span>
-            <span class="item-badge">Intermediate</span>
-          </a>
-          <a class="dropdown-item" href="#">
-            <span class="icon">⚡</span>
-            <span class="item-label">Bonus Reward Videos</span>
-            <span class="item-badge">Advanced</span>
-          </a>
-          <a class="dropdown-item" href="#">
-            <span class="icon">🎞️</span>
-            <span class="item-label">Movie & Show Promo Clips</span>
-            <span class="item-badge">Intermediate</span>
-          </a>
-          <a class="dropdown-item" href="#">
-            <span class="icon">💰</span>
-            <span class="item-label">High-Paying Video Offers</span>
-            <span class="item-badge">Pro</span>
-          </a>
-          <a class="dropdown-item" href="#">
-            <span class="icon">🚀</span>
-            <span class="item-label">VIP Earning Boost</span>
-            <span class="item-badge">Pro</span>
-          </a>
-          <div class="dropdown-divider"></div>
-          <a class="dropdown-item" href="#" style="color: #7c5cff;">
-            <span class="icon">🏆</span>
-            <span class="item-label">Full Earning Bundle</span>
-            <span class="item-badge" style="background: rgba(124,92,255,0.2);">Premium</span>
-          </a>
+    <!-- STREAM HEADER -->
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="#" class="logo" aria-label="STREAM home">
+                <span class="logo-symbol">◈</span>
+                <span class="logo-text">STREAM</span>
+            </a>
         </div>
-      </div>
-    </div>
-  </div>
-</div>
+    </header>
 
-<!-- FACEBOOK-STYLE COMMENTS SECTION - Now closer to hero -->
-<div class="comments-section">
-  <div class="comments-header">
-    <h3>💬 Discussion</h3>
-    <span class="comment-count">· 12 comments</span>
-  </div>
-
-  <!-- Comment 1 -->
-  <div class="comment-item">
-    <div class="comment-avatar" style="background: linear-gradient(135deg, #7c5cff, #4f8cff);">JD</div>
-    <div class="comment-body">
-      <div class="comment-author">
-        James D.
-        <span class="comment-time">2 hours ago</span>
-      </div>
-      <div class="comment-text">
-        Just got my first payout and I'm already <span class="highlight">mind-blown</span>! 🤯 The way they pay you just for watching short clips makes it so easy to earn. Can't wait to cash out again!
-      </div>
-      <div class="comment-actions">
-        <span class="like-btn">❤️ <span class="like-count">24</span></span>
-        <span>💬 Reply</span>
-        <span>↗️ Share</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- Comment 2 -->
-  <div class="comment-item">
-    <div class="comment-avatar" style="background: linear-gradient(135deg, #f59e0b, #fbbf24);">SM</div>
-    <div class="comment-body">
-      <div class="comment-author">
-        Sarah M.
-        <span class="comment-time">4 hours ago</span>
-      </div>
-      <div class="comment-text">
-        This is actually <span class="highlight">life-changing</span>! I've been watching videos for 3 weeks and already earned enough for my coffee every day. The payout rate alone is worth it! 🚀
-      </div>
-      <div class="comment-actions">
-        <span class="like-btn">❤️ <span class="like-count">18</span></span>
-        <span>💬 Reply</span>
-        <span>↗️ Share</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- Comment 3 -->
-  <div class="comment-item">
-    <div class="comment-avatar" style="background: linear-gradient(135deg, #ef4444, #f87171);">AR</div>
-    <div class="comment-body">
-      <div class="comment-author">
-        Alex R.
-        <span class="comment-time">5 hours ago</span>
-      </div>
-      <div class="comment-text">
-        Anyone else surprised by how fast the rewards add up? 🤔 The video watching made it so much easier to earn! I finally hit my first cashout after watching twice a day. <span class="highlight">Highly recommend</span> this platform! 🔥
-      </div>
-      <div class="comment-actions">
-        <span class="like-btn">❤️ <span class="like-count">31</span></span>
-        <span>💬 Reply</span>
-        <span>↗️ Share</span>
-      </div>
-      <!-- Replies -->
-      <div class="comment-replies">
-        <div class="reply-item">
-          <div class="reply-avatar" style="background: linear-gradient(135deg, #10b981, #34d399);">MK</div>
-          <div class="reply-body">
-            <div class="reply-author">
-              Mike K.
-              <span class="reply-time">3 hours ago</span>
+    <!-- MAIN EDITORIAL CONTENT -->
+    <main>
+        <div class="article-container">
+            <!-- ARTICLE HEADER -->
+            <div class="article-header">
+                <span class="category-label">Guide · YouTube Automation</span>
+                <h1 class="article-title">How I Earn $120 (₦180,000) a Week With YouTube Automation (And How You Can Start Too!)</h1>
+                
+                <!-- AUTHOR SECTION -->
+                <div class="author-meta">
+                    <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=150&auto=format&fit=crop" alt="Victoria Avatar" class="author-avatar">
+                    <div class="author-info">
+                        <span class="author-name">Written by Victoria</span>
+                        <span class="author-role">Contributor</span>
+                    </div>
+                </div>
             </div>
-            <div class="reply-text">Same here! The bonus videos section was a game-changer for me 👏</div>
-          </div>
-        </div>
-        <div class="reply-item">
-          <div class="reply-avatar" style="background: linear-gradient(135deg, #8b5cf6, #a78bfa);">LC</div>
-          <div class="reply-body">
-            <div class="reply-author">
-              Laura C.
-              <span class="reply-time">2 hours ago</span>
+
+            <!-- NEW FEATURED IMAGE SECTION -->
+            <div class="featured-image-wrapper">
+                <!-- IMAGE URL PLACEHOLDER: Update the src below with your ImgBB direct link -->
+                <img src="https://i.ibb.co/DP95hPzb/0-FA5-C282-841-B-4-DE9-9-AD7-6760173-CCB29.png" alt="YouTube Automation Featured Image" loading="eager">
             </div>
-            <div class="reply-text">@Alex R. I had the same experience! After a few days, I feel like a pro earner 😎</div>
-          </div>
+
+            <!-- ARTICLE CONTENT -->
+            <article class="article-content">
+                <!-- WHAT IS YOUTUBE AUTOMATION? -->
+                <h2>What Is YouTube Automation?</h2>
+                <p>
+                    <span class="highlight">YouTube Automation</span> involves creating videos with AI and getting paid for it. Even as a beginner, you can be making <span class="highlight-blue">$20–$30 daily</span> with this business model!
+                </p>
+
+                <!-- BANNER ADVERTISEMENT SECTION -->
+                <div class="banner-ad">
+                    <span class="ad-label">Advertisement</span>
+                    <!-- Adsterra Native Banner Code -->
+                    <script async fetchpriority="high" data-cfasync="false" src="https://bellnewyork.org/21/40a9643481cb58a6fae7d3c4e21044b1"></script>
+                    <div id="container-40a9643481cb58a6fae7d3c4e21044b1"></div>
+                </div>
+
+                <!-- WANT TO LEARN HOW IT WORKS? -->
+                <h2>Want to Learn How It Works?</h2>
+                <p>
+                    I’ve put together a <span class="highlight">FREE</span> step-by-step guide explaining how YouTube Automation works, the tools you need, how to find profitable niches, and how beginners can get started.
+                </p>
+                <p>
+                    No payment required. No complicated process. Just a <span class="highlight">free guide</span> to help you get started.
+                </p>
+
+                <!-- FINAL CTA SECTION -->
+                <div class="cta-section">
+                    <h3>Ready to Start Your YouTube Journey?</h3>
+                    <p>Get my step-by-step blueprint on how to set up your own automated YouTube channel and start earning today.</p>
+                    <!-- Link to pdf.html -->
+                    <a href="pdf.html" class="cta-button">
+                        DOWNLOAD FREE GUIDE <i class="fas fa-download"></i>
+                    </a>
+                </div>
+            </article>
         </div>
-      </div>
-    </div>
-  </div>
+    </main>
 
-  <!-- Comment 4 -->
-  <div class="comment-item">
-    <div class="comment-avatar" style="background: linear-gradient(135deg, #3b82f6, #60a5fa);">TW</div>
-    <div class="comment-body">
-      <div class="comment-author">
-        Tom W.
-        <span class="comment-time">6 hours ago</span>
-      </div>
-      <div class="comment-text">
-        <span class="highlight">Best side income I've made</span> this year! 🎯 The daily video offers are incredible - my wallet is growing 10x faster now. Can't wait to unlock the VIP rewards!
-      </div>
-      <div class="comment-actions">
-        <span class="like-btn">❤️ <span class="like-count">42</span></span>
-        <span>💬 Reply</span>
-        <span>↗️ Share</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- Comment 5 -->
-  <div class="comment-item">
-    <div class="comment-avatar" style="background: linear-gradient(135deg, #ec4899, #f472b6);">EM</div>
-    <div class="comment-body">
-      <div class="comment-author">
-        Emma P.
-        <span class="comment-time">8 hours ago</span>
-      </div>
-      <div class="comment-text">
-        I've tried so many earning apps but this one actually <span class="highlight">pays out</span>! 💯 The step-by-step approach is perfect for beginners like me. Already seeing real cash rewards! 🌟
-      </div>
-      <div class="comment-actions">
-        <span class="like-btn">❤️ <span class="like-count">15</span></span>
-        <span>💬 Reply</span>
-        <span>↗️ Share</span>
-      </div>
-      <!-- Replies -->
-      <div class="comment-replies">
-        <div class="reply-item">
-          <div class="reply-avatar" style="background: linear-gradient(135deg, #14b8a6, #2dd4bf);">NM</div>
-          <div class="reply-body">
-            <div class="reply-author">
-              Nathan M.
-              <span class="reply-time">5 hours ago</span>
+    <!-- FOOTER -->
+    <footer class="site-footer">
+        <div class="container footer-content">
+            <div class="footer-logo"><span>◈</span> STREAM</div>
+            <div class="footer-links">
+                <a href="#">Journal</a>
+                <a href="#">Privacy</a>
+                <a href="files.html">Files</a>
             </div>
-            <div class="reply-text">Agreed! I'm a complete beginner and I've already earned my first $10 just watching videos 🙌</div>
-          </div>
+            <div class="footer-copy">© 2025 STREAM — editorial design</div>
         </div>
-      </div>
-    </div>
-  </div>
+    </footer>
 
-  <!-- Comment 6 -->
-  <div class="comment-item">
-    <div class="comment-avatar" style="background: linear-gradient(135deg, #f97316, #fb923c);">DW</div>
-    <div class="comment-body">
-      <div class="comment-author">
-        David W.
-        <span class="comment-time">10 hours ago</span>
-      </div>
-      <div class="comment-text">
-        The <span class="highlight">VIP earning boost</span> section changed everything for me! 🚀 I went from earning $2 a day to just $15 a day. This platform is a must-have! 💪
-      </div>
-      <div class="comment-actions">
-        <span class="like-btn">❤️ <span class="like-count">28</span></span>
-        <span>💬 Reply</span>
-        <span>↗️ Share</span>
-      </div>
-    </div>
-  </div>
+    <!-- minimal JavaScript for smooth interactions -->
+    <script>
+        (function() {
+            document.body.classList.add('loaded');
+        })();
+    </script>
 
-  <!-- Comment 7 -->
-  <div class="comment-item">
-    <div class="comment-avatar" style="background: linear-gradient(135deg, #06b6d4, #22d3ee);">KL</div>
-    <div class="comment-body">
-      <div class="comment-author">
-        Karen L.
-        <span class="comment-time">12 hours ago</span>
-      </div>
-      <div class="comment-text">
-        Just finished my first week of video watching and I'm <span class="highlight">obsessed</span>! 🎨 My earnings look so good now. The next payout better be ready for me! 🔥
-      </div>
-      <div class="comment-actions">
-        <span class="like-btn">❤️ <span class="like-count">19</span></span>
-        <span>💬 Reply</span>
-        <span>↗️ Share</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- Comment 8 -->
-  <div class="comment-item">
-    <div class="comment-avatar" style="background: linear-gradient(135deg, #a855f7, #c084fc);">RP</div>
-    <div class="comment-body">
-      <div class="comment-author">
-        Ryan P.
-        <span class="comment-time">14 hours ago</span>
-      </div>
-      <div class="comment-text">
-        <span class="highlight">Game changer!</span> 🏆 I've been using earning apps for 5 years and still picked up so many new tips. The high-paying video offers alone are worth the sign-up. 🔥
-      </div>
-      <div class="comment-actions">
-        <span class="like-btn">❤️ <span class="like-count">36</span></span>
-        <span>💬 Reply</span>
-        <span>↗️ Share</span>
-      </div>
-      <!-- Replies -->
-      <div class="comment-replies">
-        <div class="reply-item">
-          <div class="reply-avatar" style="background: linear-gradient(135deg, #f43f5e, #fb7185);">JT</div>
-          <div class="reply-body">
-            <div class="reply-author">
-              Jessica T.
-              <span class="reply-time">8 hours ago</span>
-            </div>
-            <div class="reply-text">@Ryan P. Totally agree! The video rewards saved me so much time with my daily earnings! ✨</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="modal-overlay" id="courseModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalDesc">
-  <div class="modal-container" id="modalContainer">
-    <div class="step active" id="step1">
-      <div class="modal-header">
-        <span class="lock-icon-big">🔒</span>
-        <h2 id="modalTitle">Your Earning Access Is Ready</h2>
-      </div>
-      <div class="modal-subtext" id="modalDesc">
-        Would you like to unlock free earning access or get the full premium VIP earning tier?
-      </div>
-
-      <div class="choice-grid">
-        <div class="choice-card">
-          <h3>FREE</h3>
-          <p>Start earning by watching videos at no cost by completing a quick verification step.</p>
-        </div>
-        <div class="choice-card">
-          <h3>Pay $79.99</h3>
-          <p>Unlock instant VIP earning access with higher payouts, no verification.</p>
-        </div>
-      </div>
-
-      <div class="choice-actions">
-        <button class="btn-modal btn-modal-primary" id="freeChoiceBtn">FREE</button>
-        <button class="btn-modal btn-modal-secondary" id="paidChoiceBtn">Pay $79.99</button>
-      </div>
-    </div>
-
-    <div class="step" id="step2">
-      <div class="modal-header">
-        <span class="lock-icon-big">🔐</span>
-        <h2>Complete Verification</h2>
-      </div>
-      
-      <!-- Simplified Steps -->
-      <div class="steps-container">
-        <div class="step-item">
-          <span class="step-number">1</span>
-          <span class="step-content"><strong>Install the sponsor's App</strong> or <strong>Sign up</strong> on their website</span>
-        </div>
-        <div class="step-item">
-          <span class="step-number">2</span>
-          <span class="step-content"><strong>Return to this page</strong> after completing the action</span>
-        </div>
-        <div class="step-item">
-          <span class="step-number">3</span>
-          <span class="step-content">Your earning access will be <strong>automatically unlocked</strong> ✅</span>
-        </div>
-      </div>
-
-      <div class="feature-list">
-        <!-- Verification Button - BLUE with ZOOM ANIMATION -->
-        <div class="feature-item verify-btn-blue" id="verifyBtn">📲 Install/Sign-up <span class="click-hint">(click to verify)</span></div>
-      </div>
-
-      <div class="error-message" id="errorMessage">
-        <div style="display: flex; align-items: flex-start; gap: 10px;">
-          <span class="error-icon">⚠️</span>
-          <div>
-            <div class="error-title">Verification Failed</div>
-            <div class="error-text" id="errorText">You haven't completed the required task. Please try another offer below.</div>
-            <button class="try-again-btn" id="tryAgainBtn">🔄 Try Another Offer</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="checking-status" id="checkingStatus">
-        <span class="spinner"></span>
-        <span>Checking Completion...</span>
-      </div>
-
-      <!-- PDF File Icon with SVG Download Icon -->
-      <div class="pdf-file-item" id="pdfFileItem">
-        <span class="pdf-icon">📄</span>
-        <div class="pdf-info">
-          <span class="pdf-name">Earning Access Guide</span>
-          <span class="pdf-size">13.8 MB</span>
-        </div>
-        <svg class="pdf-download-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-          <polyline points="7 10 12 15 17 10"/>
-          <line x1="12" y1="15" x2="12" y2="3"/>
-        </svg>
-        <span class="pdf-lock">🔒</span>
-      </div>
-    </div>
-
-    <div class="success-state" id="successState">
-      <span class="big-check">✅</span>
-      <h3 style="color: #7c5cff; font-weight: 600; font-size: 1.4rem;">Access Granted</h3>
-      <p style="color: #bcc6db; margin-top: 6px;">Your earning access will start automatically.</p>
-      <div style="margin-top: 16px; width: 40px; height: 40px; border: 3px solid rgba(124,92,255,0.2); border-top-color: #7c5cff; border-radius: 50%; animation: spin 0.9s linear infinite; margin-inline: auto;"></div>
-    </div>
-  </div>
-</div>
-
-<!-- Toast Notification -->
-<div class="toast-notification" id="toastNotification">
-  <span class="toast-icon">🔒</span>
-  <div class="toast-title">Verification Required</div>
-  <div class="toast-message">Please complete the action shown above to unlock your earning access. Thanks!</div>
-</div>
-
-<div class="download-loading-state" id="downloadLoadingState" aria-hidden="true">
-  <div class="loading-card">
-    <div class="loading-spinner"></div>
-    <div class="loading-title">Preparing your earning access</div>
-    <div class="loading-text" id="loadingText">Please wait while we generate your earning access screen.</div>
-    <div class="loading-percent" id="loadingPercent">0%</div>
-    <div class="loading-bar"></div>
-  </div>
-</div>
-
-<script>
-(() => {
-  const TARGET_URL = "https://www.effectivecpmnetwork.com/ryszwa04?key=23c1f3e598bc1a69dca98b1b2c6a5cc9";
-
-  const startEarningBtn = document.getElementById('startEarningBtn');
-  const timerBtn = document.getElementById('timerBtn');
-  const timerDisplay = document.getElementById('timerDisplay');
-  const modalOverlay = document.getElementById('courseModal');
-  const modalContainer = document.getElementById('modalContainer');
-  const verifyBtn = document.getElementById('verifyBtn');
-  const freeChoiceBtn = document.getElementById('freeChoiceBtn');
-  const paidChoiceBtn = document.getElementById('paidChoiceBtn');
-  const step1 = document.getElementById('step1');
-  const step2 = document.getElementById('step2');
-  const successState = document.getElementById('successState');
-  const checkingStatus = document.getElementById('checkingStatus');
-  const errorMessage = document.getElementById('errorMessage');
-  const errorText = document.getElementById('errorText');
-  const tryAgainBtn = document.getElementById('tryAgainBtn');
-  const dropdownBtn = document.getElementById('dropdownBtn');
-  const dropdownMenu = document.getElementById('dropdownMenu');
-  const dropdownArrow = document.getElementById('dropdownArrow');
-  const downloadLoadingState = document.getElementById('downloadLoadingState');
-  const loadingText = document.getElementById('loadingText');
-  const loadingPercent = document.getElementById('loadingPercent');
-  const pdfFileItem = document.getElementById('pdfFileItem');
-  const toastNotification = document.getElementById('toastNotification');
-
-  let errorTimer = null;
-  let verificationComplete = false;
-  let timerInterval = null;
-  let timeLeft = 900;
-  let toastTimeout = null;
-
-  function formatTime(seconds) {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-  }
-
-  function startTimer() {
-    if (timerInterval) return;
-    
-    timerInterval = setInterval(() => {
-      timeLeft--;
-      timerDisplay.textContent = formatTime(timeLeft);
-      
-      if (timeLeft <= 60) {
-        timerDisplay.style.color = '#ff6b6b';
-        timerDisplay.style.textShadow = '0 0 30px rgba(255,107,107,0.3)';
-      }
-      
-      if (timeLeft <= 0) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-        timerDisplay.textContent = '🎉 Unlocked!';
-        timerDisplay.style.color = '#51cf66';
-        timerDisplay.style.textShadow = '0 0 30px rgba(81,207,102,0.3)';
-        timerBtn.style.borderColor = 'rgba(81,207,102,0.4)';
-        timerBtn.style.boxShadow = '0 14px 34px rgba(0,0,0,.18), 0 0 40px rgba(81,207,102,0.05)';
-        
-        setTimeout(() => {
-          openModal();
-        }, 500);
-      }
-    }, 1000);
-  }
-
-  startTimer();
-
-  dropdownBtn.addEventListener('click', function(e) {
-    e.stopPropagation();
-    dropdownMenu.classList.toggle('open');
-    dropdownArrow.classList.toggle('open');
-  });
-
-  document.addEventListener('click', function(e) {
-    if (!dropdownBtn.contains(e.target) && !dropdownMenu.contains(e.target)) {
-      dropdownMenu.classList.remove('open');
-      dropdownArrow.classList.remove('open');
-    }
-  });
-
-  document.querySelectorAll('.dropdown-item').forEach(item => {
-    item.addEventListener('click', function(e) {
-      e.preventDefault();
-      dropdownMenu.classList.remove('open');
-      dropdownArrow.classList.remove('open');
-      const label = this.querySelector('.item-label')?.textContent || 'Category';
-      console.log(`Selected: ${label}`);
-    });
-  });
-
-  function ripple(el, x, y) {
-    const r = document.createElement('span');
-    const rect = el.getBoundingClientRect();
-    const size = Math.max(rect.width, rect.height);
-    r.className = 'ripple';
-    r.style.width = r.style.height = size + 'px';
-    r.style.left = (x - rect.left - size / 2) + 'px';
-    r.style.top = (y - rect.top - size / 2) + 'px';
-    el.appendChild(r);
-    setTimeout(() => r.remove(), 650);
-  }
-
-  function showToast() {
-    if (toastTimeout) {
-      clearTimeout(toastTimeout);
-      toastTimeout = null;
-    }
-    
-    toastNotification.classList.add('show');
-    
-    toastTimeout = setTimeout(() => {
-      toastNotification.classList.remove('show');
-      toastTimeout = null;
-    }, 5000);
-  }
-
-  function hideToast() {
-    if (toastTimeout) {
-      clearTimeout(toastTimeout);
-      toastTimeout = null;
-    }
-    toastNotification.classList.remove('show');
-  }
-
-  function showLoadingThenModal() {
-    const loadingMessages = [
-      "Scanning earning account...",
-      "Preparing secure earning access...",
-      "Building your rewards page...",
-      "Finalizing your earning access..."
-    ];
-
-    const loadingProgress = [12, 38, 67, 92];
-    let currentStep = 0;
-
-    downloadLoadingState.classList.add('active');
-    document.body.style.overflow = 'hidden';
-    loadingText.textContent = loadingMessages[0];
-    loadingPercent.textContent = loadingProgress[0] + '%';
-
-    const messageInterval = setInterval(() => {
-      currentStep++;
-      if (currentStep < loadingMessages.length) {
-        loadingText.textContent = loadingMessages[currentStep];
-        loadingPercent.textContent = loadingProgress[currentStep] + '%';
-      }
-    }, 900);
-
-    setTimeout(() => {
-      clearInterval(messageInterval);
-      loadingPercent.textContent = '100%';
-      loadingText.textContent = 'Access ready... opening screen.';
-      setTimeout(() => {
-        downloadLoadingState.classList.remove('active');
-        openModal();
-      }, 350);
-    }, 3500);
-  }
-
-  function navigateToTarget(e) {
-    if (e) {
-      ripple(e.currentTarget, e.clientX || e.pageX, e.clientY || e.pageY);
-    }
-    window.open(TARGET_URL, '_blank');
-  }
-
-  function openModal() {
-    modalOverlay.classList.add('active');
-    document.body.style.overflow = 'hidden';
-    step1.classList.add('active');
-    step2.classList.remove('active');
-    successState.classList.remove('active');
-    successState.style.display = 'none';
-    verificationComplete = false;
-    errorMessage.classList.remove('show');
-    hideToast();
-    checkingStatus.style.display = 'flex';
-    checkingStatus.className = 'checking-status';
-    checkingStatus.innerHTML = '<span class="spinner"></span><span>Checking Completion...</span>';
-    if (errorTimer) {
-      clearTimeout(errorTimer);
-      errorTimer = null;
-    }
-  }
-
-  function closeModal() {
-    modalOverlay.classList.remove('active');
-    document.body.style.overflow = '';
-    if (errorTimer) {
-      clearTimeout(errorTimer);
-      errorTimer = null;
-    }
-    hideToast();
-    setTimeout(() => {
-      step1.classList.add('active');
-      step2.classList.remove('active');
-      successState.classList.remove('active');
-      successState.style.display = 'none';
-    }, 380);
-  }
-
-  function showStep2() {
-    step1.classList.remove('active');
-    step2.classList.add('active');
-    errorMessage.classList.remove('show');
-    hideToast();
-    checkingStatus.style.display = 'flex';
-    checkingStatus.className = 'checking-status';
-    checkingStatus.innerHTML = '<span class="spinner"></span><span>Checking Completion...</span>';
-    if (errorTimer) {
-      clearTimeout(errorTimer);
-      errorTimer = null;
-    }
-  }
-
-  function startErrorTimer() {
-    if (errorTimer) {
-      clearTimeout(errorTimer);
-      errorTimer = null;
-    }
-    
-    checkingStatus.style.display = 'flex';
-    checkingStatus.className = 'checking-status';
-    checkingStatus.innerHTML = '<span class="spinner"></span><span>Checking Completion...</span>';
-    errorMessage.classList.remove('show');
-    
-    errorTimer = setTimeout(() => {
-      if (!verificationComplete) {
-        checkingStatus.style.display = 'none';
-        errorMessage.classList.add('show');
-        errorText.textContent = 'You haven\'t completed the required task. Please try another offer below.';
-      }
-      errorTimer = null;
-    }, 5000);
-  }
-
-  function tryAnotherOffer() {
-    window.open(TARGET_URL, '_blank');
-  }
-
-  pdfFileItem.addEventListener('click', function(e) {
-    ripple(this, e.clientX, e.clientY);
-    showToast();
-  });
-
-  // Start Earning Now button: plain ripple + native redirect (href). No modal flow.
-  startEarningBtn.addEventListener('click', function(e) {
-    ripple(startEarningBtn, e.clientX, e.clientY);
-  });
-
-  timerBtn.addEventListener('click', (e) => {
-    ripple(timerBtn, e.clientX, e.clientY);
-    showLoadingThenModal();
-  });
-
-  verifyBtn.addEventListener('click', (e) => {
-    navigateToTarget(e);
-    startErrorTimer();
-  });
-
-  tryAgainBtn.addEventListener('click', (e) => {
-    ripple(tryAgainBtn, e.clientX, e.clientY);
-    tryAnotherOffer();
-  });
-
-  freeChoiceBtn.addEventListener('click', (e) => {
-    ripple(freeChoiceBtn, e.clientX, e.clientY);
-    showStep2();
-  });
-
-  paidChoiceBtn.addEventListener('click', (e) => {
-    ripple(paidChoiceBtn, e.clientX, e.clientY);
-    closeModal();
-    window.open(TARGET_URL, '_blank');
-  });
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      closeModal();
-      hideToast();
-    }
-  });
-
-  const revealEls = document.querySelectorAll('.reveal');
-  const io = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) entry.target.classList.add('visible');
-    });
-  }, { threshold: .12 });
-  revealEls.forEach(el => io.observe(el));
-
-  const magnetic = document.querySelectorAll('.magnetic');
-  magnetic.forEach(btn => {
-    btn.addEventListener('mousemove', e => {
-      const rect = btn.getBoundingClientRect();
-      const x = (e.clientX - rect.left - rect.width / 2) * 0.18;
-      const y = (e.clientY - rect.top - rect.height / 2) * 0.18;
-      btn.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-    });
-    btn.addEventListener('mouseleave', () => { btn.style.transform = 'translate3d(0,0,0)'; });
-  });
-
-  const hero = document.getElementById('hero');
-  hero?.addEventListener('pointermove', e => {
-    const rect = hero.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - .5;
-    const y = (e.clientY - rect.top) / rect.height - .5;
-    hero.querySelector('.hero-overlay').style.transform = `translate3d(${x * 10}px, ${y * 10}px, 0)`;
-  });
-  hero?.addEventListener('pointerleave', () => {
-    hero.querySelector('.hero-overlay').style.transform = 'translate3d(0,0,0)';
-  });
-
-  // Like button functionality
-  document.querySelectorAll('.like-btn').forEach(btn => {
-    btn.addEventListener('click', function(e) {
-      e.stopPropagation();
-      const countSpan = this.querySelector('.like-count');
-      let count = parseInt(countSpan.textContent);
-      
-      if (this.classList.contains('liked')) {
-        this.classList.remove('liked');
-        count--;
-        countSpan.textContent = count;
-      } else {
-        this.classList.add('liked');
-        count++;
-        countSpan.textContent = count;
-      }
-    });
-  });
-
-  // Reply and Share functionality (just visual feedback)
-  document.querySelectorAll('.comment-actions span:not(.like-btn)').forEach(action => {
-    action.addEventListener('click', function(e) {
-      e.stopPropagation();
-      const text = this.textContent.trim();
-      if (text.includes('Reply')) {
-        this.textContent = '✅ Replied!';
-        setTimeout(() => {
-          this.textContent = '💬 Reply';
-        }, 1500);
-      } else if (text.includes('Share')) {
-        this.textContent = '✅ Shared!';
-        setTimeout(() => {
-          this.textContent = '↗️ Share';
-        }, 1500);
-      }
-    });
-  });
-})();
-</script>
+    <!-- Adsterra Social Bar Code -->
+    <script data-cfasync="false" src="https://bellnewyork.org/14/5709495f2cb8a89f7e5a4ff58402d01a"></script>
 </body>
 </html>

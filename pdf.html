@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>STREAM — YouTube Automation Learning Library</title>
+
+  <!-- POPUNDER ADSTERRA CODE -->
+  <script data-cfasync="false" src="https://accountut.com/1/dfe8f2400a8d5d1cffec9b443d36e6f9"></script>
+
+  <style>
+    /* ---------- RESET & BASE ---------- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --bg: #050505;
+      --surface: #0e0e0e;
+      --surface-raised: #161616;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(255, 255, 255, 0.16);
+      --text-primary: #f5f5f7;
+      --text-secondary: rgba(245, 245, 247, 0.62);
+      --text-tertiary: rgba(245, 245, 247, 0.36);
+      --accent: #2997ff;
+      --accent-glow: rgba(41, 151, 255, 0.3);
+      --accent-2: #ff375f;
+      --accent-2-glow: rgba(255, 55, 95, 0.28);
+      --accent-lock: #ff9f0a;
+      --accent-lock-glow: rgba(255, 159, 10, 0.28);
+      --radius-lg: 24px;
+      --radius-md: 20px;
+      --radius-sm: 14px;
+      --radius-pill: 100px;
+      --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-modal: 0 40px 100px rgba(0, 0, 0, 0.8);
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: var(--font);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    /* ---------- DECORATIVE GLOW ---------- */
+    .hero-glow {
+      position: absolute;
+      top: -30%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 900px;
+      height: 900px;
+      max-width: 160vw;
+      max-height: 160vw;
+      background: radial-gradient(circle, var(--accent-glow) 0%, rgba(41, 151, 255, 0.06) 35%, transparent 70%);
+      pointer-events: none;
+      filter: blur(60px);
+      opacity: 0.6;
+      z-index: 0;
+      animation: glowPulse 10s ease-in-out infinite alternate;
+    }
+
+    @keyframes glowPulse {
+      0% { opacity: 0.4; transform: translateX(-50%) scale(0.9); }
+      100% { opacity: 0.7; transform: translateX(-50%) scale(1.1); }
+    }
+
+    /* ---------- PAGE SHELL ---------- */
+    .page {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 16px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 768px) {
+      .page {
+        padding: 0 32px;
+      }
+    }
+
+    /* ---------- HEADER ---------- */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 0;
+      position: relative;
+      z-index: 2;
+      flex-shrink: 0;
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .header {
+        padding: 22px 0;
+      }
+    }
+
+    .logo {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--text-primary);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .logo-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent-glow);
+      display: inline-block;
+    }
+
+    .nav-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      display: none;
+    }
+
+    @media (min-width: 640px) {
+      .nav-label {
+        display: inline-block;
+        margin-left: 32px;
+        margin-right: auto;
+      }
+    }
+
+    .badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.625rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--text-tertiary);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 400px) {
+      .badge {
+        font-size: 0.6875rem;
+        padding: 6px 12px;
+        gap: 8px;
+      }
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #30d158;
+      box-shadow: 0 0 8px rgba(48, 209, 88, 0.5);
+      flex-shrink: 0;
+    }
+
+    /* ---------- MAIN ---------- */
+    .main {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      padding: 8px 0 32px;
+    }
+
+    @media (min-width: 768px) {
+      .main {
+        padding: 16px 0 48px;
+      }
+    }
+
+    /* ---------- HERO ---------- */
+    .hero {
+      position: relative;
+      text-align: center;
+      padding: 0 0 28px;
+      width: 100%;
+      max-width: 720px;
+    }
+
+    @media (min-width: 768px) {
+      .hero {
+        padding: 0 0 40px;
+      }
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+      opacity: 0;
+      animation: fadeUp 0.9s var(--ease-out) 0.1s forwards;
+    }
+
+    .hero-eyebrow span {
+      width: 20px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent));
+    }
+
+    .hero-eyebrow span:last-child {
+      background: linear-gradient(90deg, var(--accent), transparent);
+    }
+
+    .hero h1 {
+      font-size: clamp(1.5rem, 4.2vw, 2.5rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      margin: 0 auto 12px;
+      background: linear-gradient(180deg, #ffffff 30%, rgba(245, 245, 247, 0.72) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      opacity: 0;
+      animation: fadeUp 0.9s var(--ease-out) 0.2s forwards;
+    }
+
+    .hero p {
+      font-size: clamp(0.875rem, 1.8vw, 1rem);
+      font-weight: 400;
+      color: var(--text-secondary);
+      max-width: 520px;
+      margin: 0 auto;
+      letter-spacing: -0.01em;
+      opacity: 0;
+      animation: fadeUp 0.9s var(--ease-out) 0.35s forwards;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ---------- LIST LAYOUT ---------- */
+    .list-layout {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      opacity: 0;
+      animation: fadeUp 0.9s var(--ease-out) 0.5s forwards;
+    }
+
+    /* ---------- AD SLOT ---------- */
+    .ad-slot {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px dashed rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-lg);
+      padding: 22px 16px;
+      min-height: 120px;
+      max-height: 300px;
+      text-align: center;
+      margin: 4px 0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Native ad container — strictly constrained to the existing slot */
+    #container-40a9643481cb58a6fae7d3c4e21044b1 {
+      width: 100%;
+      max-width: 100%;
+      height: 100%;
+      max-height: 260px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #container-40a9643481cb58a6fae7d3c4e21044b1 iframe,
+    #container-40a9643481cb58a6fae7d3c4e21044b1 img,
+    #container-40a9643481cb58a6fae7d3c4e21044b1 div,
+    #container-40a9643481cb58a6fae7d3c4e21044b1 a {
+      max-width: 100%;
+      max-height: 100%;
+    }
+
+    .ad-slot-label {
+      font-size: 0.625rem;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: absolute;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.5;
+    }
+
+    .ad-slot-label::before,
+    .ad-slot-label::after {
+      content: "";
+      width: 20px;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    /* ---------- PDF CARD ---------- */
+    .pdf-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: transform 0.4s var(--ease-out), border-color 0.4s var(--ease-out), box-shadow 0.4s var(--ease-out);
+      box-shadow: var(--shadow-card);
+      min-width: 0;
+    }
+
+    .pdf-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-hover);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.04);
+    }
+
+    /* Video course card */
+    .pdf-card.is-video .pdf-icon {
+      background: linear-gradient(145deg, rgba(255, 55, 95, 0.18) 0%, rgba(255, 55, 95, 0.05) 100%);
+      border-color: rgba(255, 55, 95, 0.3);
+      box-shadow: 0 0 24px rgba(255, 55, 95, 0.14);
+    }
+
+    .pdf-card.is-video .pdf-icon svg {
+      stroke: var(--accent-2);
+      filter: drop-shadow(0 0 6px rgba(255, 55, 95, 0.4));
+    }
+
+    .pdf-card.is-video .pdf-index {
+      color: var(--accent-2);
+    }
+
+    .pdf-card.is-video .download-btn {
+      background: linear-gradient(135deg, #ff375f 0%, #ff2d55 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 24px rgba(255, 55, 95, 0.3);
+    }
+
+    .pdf-card.is-video .download-btn:hover {
+      background: linear-gradient(135deg, #ff5178 0%, #ff3a63 100%);
+      box-shadow: 0 10px 32px rgba(255, 55, 95, 0.42);
+    }
+
+    .pdf-card.is-video .download-btn:focus-visible {
+      box-shadow: 0 0 0 3px var(--accent-2-glow), 0 6px 24px rgba(255, 55, 95, 0.3);
+    }
+
+    /* Locked card (Part 3) */
+    .pdf-card.is-locked {
+      border-color: rgba(255, 159, 10, 0.22);
+    }
+
+    .pdf-card.is-locked .pdf-icon {
+      background: linear-gradient(145deg, rgba(255, 159, 10, 0.18) 0%, rgba(255, 159, 10, 0.05) 100%);
+      border-color: rgba(255, 159, 10, 0.3);
+      box-shadow: 0 0 24px rgba(255, 159, 10, 0.14);
+    }
+
+    .pdf-card.is-locked .pdf-icon svg {
+      stroke: var(--accent-lock);
+      filter: drop-shadow(0 0 6px rgba(255, 159, 10, 0.4));
+    }
+
+    .pdf-card.is-locked .pdf-index {
+      color: var(--accent-lock);
+    }
+
+    .pdf-card.is-locked .download-btn {
+      background: linear-gradient(135deg, #ff9f0a 0%, #ff8a00 100%);
+      color: #1a1200;
+      box-shadow: 0 6px 24px rgba(255, 159, 10, 0.3);
+    }
+
+    .pdf-card.is-locked .download-btn:hover {
+      background: linear-gradient(135deg, #ffb340 0%, #ff9a1f 100%);
+      box-shadow: 0 10px 32px rgba(255, 159, 10, 0.42);
+    }
+
+    .pdf-card.is-locked .download-btn:focus-visible {
+      box-shadow: 0 0 0 3px var(--accent-lock-glow), 0 6px 24px rgba(255, 159, 10, 0.3);
+    }
+
+    /* Unlocked state for Part 3 */
+    .pdf-card.is-locked.is-unlocked {
+      border-color: rgba(48, 209, 88, 0.28);
+    }
+
+    .pdf-card.is-locked.is-unlocked .pdf-icon {
+      background: linear-gradient(145deg, rgba(48, 209, 88, 0.18) 0%, rgba(48, 209, 88, 0.05) 100%);
+      border-color: rgba(48, 209, 88, 0.32);
+      box-shadow: 0 0 24px rgba(48, 209, 88, 0.14);
+    }
+
+    .pdf-card.is-locked.is-unlocked .pdf-icon svg {
+      stroke: #30d158;
+      filter: drop-shadow(0 0 6px rgba(48, 209, 88, 0.4));
+    }
+
+    .pdf-card.is-locked.is-unlocked .pdf-index {
+      color: #30d158;
+    }
+
+    .pdf-card.is-locked.is-unlocked .download-btn {
+      background: linear-gradient(135deg, #30d158 0%, #28b94a 100%);
+      color: #04180a;
+      box-shadow: 0 6px 24px rgba(48, 209, 88, 0.3);
+    }
+
+    .pdf-card.is-locked.is-unlocked .download-btn:hover {
+      background: linear-gradient(135deg, #4ade6e 0%, #30d158 100%);
+      box-shadow: 0 10px 32px rgba(48, 209, 88, 0.42);
+    }
+
+    .pdf-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, rgba(41, 151, 255, 0.18) 0%, rgba(41, 151, 255, 0.05) 100%);
+      border: 1px solid rgba(41, 151, 255, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 24px rgba(41, 151, 255, 0.12);
+      flex-shrink: 0;
+    }
+
+    .pdf-icon svg {
+      width: 22px;
+      height: 22px;
+      stroke: var(--accent);
+      stroke-width: 1.8;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      filter: drop-shadow(0 0 6px rgba(41, 151, 255, 0.4));
+    }
+
+    .pdf-index {
+      font-size: 0.625rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: var(--accent);
+      text-transform: uppercase;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pdf-index .lock-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.5625rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #1a1200;
+      background: linear-gradient(135deg, #ff9f0a 0%, #ff8a00 100%);
+      padding: 4px 8px;
+      border-radius: 5px;
+    }
+
+    .pdf-index .lock-chip svg {
+      width: 9px;
+      height: 9px;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .pdf-card.is-unlocked .pdf-index .lock-chip {
+      background: linear-gradient(135deg, #30d158 0%, #28b94a 100%);
+      color: #04180a;
+    }
+
+    .pdf-title {
+      font-size: 1.0625rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      line-height: 1.3;
+      margin-top: -6px;
+    }
+
+    .download-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      background: #ffffff;
+      color: #050505;
+      font-family: var(--font);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      text-decoration: none;
+      padding: 14px 20px;
+      border-radius: var(--radius-pill);
+      border: none;
+      cursor: pointer;
+      transition: transform 0.3s var(--ease-out), box-shadow 0.3s ease, background 0.3s ease;
+      box-shadow: 0 6px 24px rgba(255, 255, 255, 0.1);
+      -webkit-appearance: none;
+      outline: none;
+      margin-top: 4px;
+      white-space: nowrap;
+    }
+
+    .download-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .download-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 32px rgba(255, 255, 255, 0.18);
+      background: #f5f5f7;
+    }
+
+    .download-btn:active {
+      transform: translateY(0) scale(0.985);
+    }
+
+    .download-btn:focus-visible {
+      box-shadow: 0 0 0 3px var(--accent-glow), 0 6px 24px rgba(255, 255, 255, 0.1);
+    }
+
+    /* ---------- LOCKER MODAL ---------- */
+    .locker-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.4s var(--ease-out), visibility 0.4s var(--ease-out);
+    }
+
+    .locker-modal.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .locker-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.86);
+      backdrop-filter: blur(24px) saturate(120%);
+      -webkit-backdrop-filter: blur(24px) saturate(120%);
+    }
+
+    .locker-inner {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 420px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #0a0a0a;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-modal), 0 0 80px rgba(255, 159, 10, 0.12);
+      transform: scale(0.92) translateY(24px);
+      opacity: 0;
+      transition: transform 0.55s var(--ease-out), opacity 0.55s var(--ease-out);
+      padding: 32px 26px 28px;
+      scrollbar-width: thin;
+      text-align: center;
+    }
+
+    .locker-modal.open .locker-inner {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+
+    .locker-inner::before {
+      content: "";
+      position: absolute;
+      top: -60%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 340px;
+      height: 340px;
+      background: radial-gradient(circle, rgba(255, 159, 10, 0.16) 0%, transparent 70%);
+      pointer-events: none;
+      filter: blur(40px);
+      z-index: -1;
+    }
+
+    .locker-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.25s ease, color 0.25s ease, transform 0.3s var(--ease-out);
+      flex-shrink: 0;
+      outline: none;
+      -webkit-appearance: none;
+      z-index: 5;
+    }
+
+    .locker-close:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      transform: rotate(90deg);
+    }
+
+    .locker-close:focus-visible {
+      border-color: var(--accent-lock);
+      box-shadow: 0 0 0 3px var(--accent-lock-glow);
+    }
+
+    .locker-close svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      fill: none;
+    }
+
+    /* Locker Modal Specifics */
+    .locker-heading {
+      font-size: clamp(1.125rem, 3.6vw, 1.375rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.22;
+      color: var(--text-primary);
+      margin-bottom: 20px;
+      background: linear-gradient(180deg, #ffffff 30%, rgba(245, 245, 247, 0.75) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .locker-instructions {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 24px;
+      text-align: left;
+    }
+
+    .locker-instruction {
+      font-size: 0.9375rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.5;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      padding: 16px;
+      border-radius: var(--radius-sm);
+    }
+
+    .locker-instruction span {
+      display: block;
+    }
+
+    .locker-instruction .step-num {
+      color: var(--accent-lock);
+      font-size: 0.875rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .file-locker-slot {
+      width: 100%;
+      display: block;
+      margin-bottom: 0;
+      min-height: 0;
+    }
+
+    /* Verified success view */
+    .locker-success {
+      display: none;
+      padding: 10px 0 0;
+    }
+
+    .locker-success.show {
+      display: block;
+    }
+
+    .locker-success h3 {
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: #30d158;
+      margin-bottom: 10px;
+    }
+
+    .locker-success p {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+    }
+
+    .unlock-download-btn, .sponsor-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      background: #ffffff;
+      color: #050505;
+      font-family: var(--font);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      text-decoration: none;
+      text-align: center;
+      padding: 16px 22px;
+      border-radius: var(--radius-pill);
+      border: none;
+      cursor: pointer;
+      transition: transform 0.3s var(--ease-out), box-shadow 0.3s ease;
+      box-shadow: 0 8px 32px rgba(255, 255, 255, 0.12);
+      -webkit-appearance: none;
+      outline: none;
+    }
+
+    .sponsor-btn {
+      background: linear-gradient(135deg, #ff9f0a 0%, #ff8a00 100%);
+      color: #1a1200;
+      box-shadow: 0 6px 24px rgba(255, 159, 10, 0.3);
+    }
+
+    .unlock-download-btn {
+      background: linear-gradient(135deg, #30d158 0%, #28b94a 100%);
+      color: #04180a;
+      box-shadow: 0 8px 32px rgba(48, 209, 88, 0.32);
+    }
+
+    .unlock-download-btn:hover, .sponsor-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(255, 255, 255, 0.2);
+      background: #f5f5f7;
+    }
+
+    .sponsor-btn:hover {
+      background: linear-gradient(135deg, #ffb340 0%, #ff9a1f 100%);
+      box-shadow: 0 10px 32px rgba(255, 159, 10, 0.42);
+    }
+
+    .unlock-download-btn:hover {
+      background: linear-gradient(135deg, #4ade6e 0%, #30d158 100%);
+      box-shadow: 0 12px 40px rgba(48, 209, 88, 0.42);
+    }
+
+    .unlock-download-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ---------- FOOTER ---------- */
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: 16px 0 20px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 768px) {
+      .footer {
+        padding: 20px 0 24px;
+      }
+    }
+
+    .footer p {
+      font-size: 0.6875rem;
+      color: var(--text-tertiary);
+      letter-spacing: 0.02em;
+    }
+
+    /* ---------- REDUCED MOTION ---------- */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* ---------- SCROLLBAR ---------- */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="hero-glow" aria-hidden="true"></div>
+
+  <div class="page">
+
+    <!-- HEADER -->
+    <header class="header">
+      <a href="#" class="logo" aria-label="STREAM home">
+        <span class="logo-dot"></span>
+        STREAM
+      </a>
+      <span class="nav-label">Learning Library</span>
+      <div class="badge" aria-label="Learning resources available">
+        <span class="badge-dot"></span>
+        YTA Resources
+      </div>
+    </header>
+
+    <!-- MAIN -->
+    <main class="main">
+
+      <!-- HERO -->
+      <section class="hero" aria-labelledby="hero-heading">
+        <div class="hero-eyebrow">
+          <span></span> Free Learning Resources <span></span>
+        </div>
+        <h1 id="hero-heading">Master YouTube Automation — step by step.</h1>
+        <p>Free educational materials to help you understand and get started with YouTube Automation.</p>
+      </section>
+
+      <!-- LEARNING LIBRARY LIST -->
+      <section class="list-layout" aria-label="YouTube Automation learning resources">
+
+        <!-- PART 1 -->
+        <article class="pdf-card">
+          <span class="pdf-index">Part 1</span>
+          <h2 class="pdf-title">YouTube Automation: The Complete Beginner’s Introduction</h2>
+          <a
+            class="download-btn"
+            href="https://drive.usercontent.google.com/download?id=1xMlSeD6EsUJyL6qrEAoEXDGvKTfg43Zl&export=download"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Download Part 1"
+          >
+            <svg viewBox="0 0 24 24">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Download Part 1
+          </a>
+        </article>
+
+        <!-- ADVERTISEMENT SPACE WITH NATIVE BANNER -->
+        <div class="ad-slot" id="ad-slot-mid" aria-label="Advertisement space">
+          <span class="ad-slot-label">Advertisement</span>
+          <div id="container-40a9643481cb58a6fae7d3c4e21044b1"></div>
+        </div>
+
+        <!-- PART 2 -->
+        <article class="pdf-card">
+          <span class="pdf-index">Part 2</span>
+          <h2 class="pdf-title">Part 2 – Finding Profitable YouTube Niches</h2>
+          <a
+            class="download-btn"
+            href="https://drive.google.com/drive/folders/14zWlRPjWHPnlyvX6TxovY66tGM16J3tq?usp=share_link"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Download Part 2"
+          >
+            <svg viewBox="0 0 24 24">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Download Part 2
+          </a>
+        </article>
+
+        <!-- PART 3 (Locked) -->
+        <article class="pdf-card is-locked" id="part3-card">
+          <span class="pdf-index">
+            Part 3
+            <span class="lock-chip" id="part3-chip">
+              <svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+              Sponsor Required
+            </span>
+          </span>
+          <h2 class="pdf-title">Part 3 – AI Tools for YouTube Automation</h2>
+          <a
+            class="download-btn"
+            id="part3-btn"
+            href="#"
+            role="button"
+            aria-label="Unlock Part 3"
+          >
+            <svg viewBox="0 0 24 24">
+              <rect x="4" y="11" width="16" height="10" rx="2"/>
+              <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+            </svg>
+            Unlock Part 3
+          </a>
+        </article>
+
+        <!-- PART 4 -->
+        <article class="pdf-card is-video">
+          <span class="pdf-index">Part 4 · Video Course</span>
+          <h2 class="pdf-title">Part 4 – YouTube Automation Complete Video Course</h2>
+          <a
+            class="download-btn"
+            href="https://drive.google.com/drive/folders/1bCkm5N-7Wb9dIKi7I1rzeeeiMzaxsglA?usp=share_link"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Access Part 4"
+          >
+            <svg viewBox="0 0 24 24">
+              <polygon points="5 3 19 12 5 21 5 3"/>
+            </svg>
+            Watch Video Course
+          </a>
+        </article>
+
+      </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <p>&copy; 2026 STREAM. All rights reserved.</p>
+    </footer>
+
+  </div>
+
+  <!-- SIMPLIFIED PART 3 LOCKER MODAL -->
+  <div
+    class="locker-modal"
+    id="locker-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="locker-heading"
+    aria-hidden="true"
+  >
+    <div class="locker-backdrop" id="locker-backdrop"></div>
+    <div class="locker-inner">
+
+      <button class="locker-close" id="locker-close" aria-label="Close locker">
+        <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+
+      <!-- Locked view -->
+      <div id="locker-locked-view">
+        <h2 class="locker-heading" id="locker-heading">
+          HOW TO UNLOCK YOUR FILE
+        </h2>
+
+        <div class="locker-instructions">
+          <div class="locker-instruction">
+            <span class="step-num">1.</span>
+            <span>VISIT THE SPONSOR SITE AND SIGN UP.</span>
+          </div>
+          <div class="locker-instruction">
+            <span class="step-num">2.</span>
+            <span>RETURN TO THIS PAGE AND YOUR FILE WILL BE UNLOCKED.</span>
+          </div>
+        </div>
+
+        <!-- FILE LOCKER INTEGRATION SLOT -->
+        <div class="file-locker-slot" id="file-locker-slot">
+          <!-- Replace href below with your actual sponsor URL -->
+          <a 
+            href="YOUR_SPONSOR_URL_HERE" 
+            target="_blank" 
+            rel="noopener noreferrer" 
+            class="sponsor-btn"
+            onclick="window.location.href='YOUR_SPONSOR_URL_HERE'"
+          >
+            VISIT SPONSOR SITE
+          </a>
+        </div>
+      </div>
+
+      <!-- Verified success view -->
+      <div class="locker-success" id="locker-success">
+        <h3>File Unlocked</h3>
+        <p>Your file is now ready for download.</p>
+        <a
+          class="unlock-download-btn"
+          id="part3-final-download"
+          href="https://drive.google.com/drive/folders/1xTDNq-q99NTKLIuV_Ri1b_Pdw5eZjH8j?usp=share_link"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Download Part 3"
+        >
+          <svg viewBox="0 0 24 24">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Download Part 3
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- NATIVE BANNER ADSTERRA CODE -->
+  <script async fetchpriority="high" data-cfasync="false" src="https://bellnewyork.org/21/40a9643481cb58a6fae7d3c4e21044b1"></script>
+
+  <!-- SOCIAL BAR ADSTERRA CODE -->
+  <script data-cfasync="false" src="https://bellnewyork.org/14/5709495f2cb8a89f7e5a4ff58402d01a"></script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ============================================================
+         PART 3 LOCKER LOGIC
+         ============================================================ */
+      var STORAGE_KEY = 'stream_part3_verified_v1';
+      var part3Card      = document.getElementById('part3-card');
+      var part3Chip      = document.getElementById('part3-chip');
+      var part3Btn       = document.getElementById('part3-btn');
+      var lockerModal    = document.getElementById('locker-modal');
+      var lockerBackdrop = document.getElementById('locker-backdrop');
+      var lockerClose    = document.getElementById('locker-close');
+      var lockedView     = document.getElementById('locker-locked-view');
+      var successView    = document.getElementById('locker-success');
+
+      var lastFocused = null;
+
+      function isVerified() {
+        try { return sessionStorage.getItem(STORAGE_KEY) === '1'; } catch (e) { return false; }
+      }
+      function setVerified() {
+        try { sessionStorage.setItem(STORAGE_KEY, '1'); } catch (e) { }
+      }
+
+      function applyUnlockedUI() {
+        part3Card.classList.add('is-unlocked');
+        part3Chip.innerHTML = '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Unlocked';
+        part3Btn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Download Part 3';
+      }
+
+      function openLocker() {
+        lastFocused = document.activeElement;
+        lockerModal.classList.add('open');
+        lockerModal.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('modal-open');
+        lockedView.style.display = 'block';
+        successView.classList.remove('show');
+        setTimeout(function() { lockerClose.focus(); }, 120);
+      }
+
+      function closeLocker() {
+        lockerModal.classList.remove('open');
+        lockerModal.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('modal-open');
+        if (lastFocused) { lastFocused.focus(); lastFocused = null; }
+      }
+
+      /* Public API — call ONLY after verified completion */
+      window.STREAM_unlockPart3 = function () {
+        setVerified();
+        applyUnlockedUI();
+        if (lockerModal.classList.contains('open')) {
+          lockedView.style.display = 'none';
+          successView.classList.add('show');
+        }
+      };
+
+      if (isVerified()) applyUnlockedUI();
+
+      part3Btn.addEventListener('click', function (e) {
+        if (isVerified()) return;
+        e.preventDefault();
+        openLocker();
+      });
+
+      lockerClose.addEventListener('click', closeLocker);
+      lockerBackdrop.addEventListener('click', closeLocker);
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && lockerModal.classList.contains('open')) {
+          closeLocker();
+        }
+      });
+
+    })();
+  </script>
+
+</body>
+</html>
